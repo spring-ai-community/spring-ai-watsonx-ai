@@ -267,3 +267,35 @@ https://help.github.com/en/github/managing-your-work-on-github/linking-a-pull-re
 you can link to a GitHub issue like so:
 
     Closes #10
+
+== Release a new version (maintainers)
+
+Releases are cut from `main` and from maintenance branches such as `2.1.x`.
+Nothing sets the version at release time: the publish workflow deploys the version committed in the POMs and doesn't compare it with the tag.
+A release cannot be undone once it is on Maven Central.
+
+. Merge a pull request against the release branch, titled `chore(release): bump project version to X.Y.Z`, that sets the version in the root `pom.xml` and the parent version in every module `pom.xml`.
+. Write the release notes to a file. Start from the list that GitHub generates and group it like the previous releases.
+. Check that the tag `X.Y.Z` doesn't exist yet and that `pom.xml` at the merge commit has the version `X.Y.Z`.
+. Publish a GitHub release on that commit, which creates the tag:
++
+[source,shell]
+----
+gh release create X.Y.Z --target <merge-commit-sha> --title "Release X.Y.Z" --notes-file <notes-file>
+----
++
+Always set the target: it defaults to `main`, which may be at another version, and the workflow would publish that version.
+For a maintenance branch, add `--latest=false`, so that the release of the newest line stays the latest one on GitHub.
+. The tag starts the `publish-maven-central.yml` workflow, which builds, tests, signs and uploads the artifacts.
+. Check that the new version resolves from https://repo1.maven.org/maven2/org/springaicommunity/[Maven Central].
+A successful workflow run only means that the upload was validated: the artifacts appear later, typically within 20 minutes.
+. Then, on the release branch, update the version in the install snippets of `README.md` and `docs-site/docs` and in the version label of `docs-site/docusaurus.config.js`.
+On `main` this deploys the documentation site, which is why it comes last.
+After a maintenance release, also update the maintenance version mentioned next to the install snippets in the `README.md` of `main`.
+
+To see what a release would upload without publishing anything, build the unsigned bundle locally and inspect `target/central-publishing/central-bundle.zip`:
+
+[source,shell]
+----
+./mvnw -Prelease -Pjavadoc -DskipUpload=true -Dgpg.skip=true -DskipTests clean deploy
+----
