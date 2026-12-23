@@ -29,7 +29,7 @@ Check [Maven Central](https://central.sonatype.com/search?namespace=org.springai
 <dependency>
     <groupId>org.springaicommunity</groupId>
     <artifactId>spring-ai-starter-model-watsonx-ai</artifactId>
-    <version>2.1.1</version>
+    <version>2.2.0</version>
 </dependency>
 ```
 
@@ -37,7 +37,7 @@ Or to your Gradle `build.gradle` build file:
 
 ```groovy
 dependencies {
-    implementation 'org.springaicommunity:spring-ai-starter-model-watsonx-ai:2.1.1'
+    implementation 'org.springaicommunity:spring-ai-starter-model-watsonx-ai:2.2.0'
 }
 ```
 
@@ -151,7 +151,7 @@ Add the `spring-ai-watsonx-ai-core` dependency to your project's Maven `pom.xml`
 <dependency>
     <groupId>org.springaicommunity</groupId>
     <artifactId>watsonx-ai-core</artifactId>
-    <version>2.1.1</version>
+    <version>2.2.0</version>
 </dependency>
 ```
 
