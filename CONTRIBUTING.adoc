@@ -281,7 +281,7 @@ A release cannot be undone once it is on Maven Central.
 +
 [source,shell]
 ----
-gh release create X.Y.Z --target <merge-commit-sha> --title "Release X.Y.Z" --notes-file <notes-file>
+gh release create X.Y.Z --repo spring-ai-community/spring-ai-watsonx-ai --target <merge-commit-sha> --title "Release X.Y.Z" --notes-file <notes-file>
 ----
 +
 Always set the target: it defaults to `main`, which may be at another version, and the workflow would publish that version.
