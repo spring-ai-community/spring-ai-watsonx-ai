@@ -39,7 +39,7 @@ import org.springframework.web.client.RestClient;
  * and watsonx.ai may answer that the detector is not accessible for that authorization.
  *
  * @author Federico Mariani
- * @since 2.2.0
+ * @since 2.3.0
  */
 public class WatsonxAiDetectionApi {
 
@@ -166,7 +166,8 @@ public class WatsonxAiDetectionApi {
 		}
 	}
 
-	// With a governance instance, watsonx.ai rejects a project or a space in the body
+	// The governance instance takes the place of the project or space, so with one,
+	// neither is sent
 	private WatsonxAiDetectionContextRequest scoped(WatsonxAiDetectionContextRequest request) {
 		return (this.governanceInstanceId != null) ? request.withScope(null, null)
 				: request.withScope(this.projectId, this.spaceId);

@@ -24,7 +24,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  * Configuration properties of the watsonx.ai detection evaluators.
  *
  * @author Federico Mariani
- * @since 2.2.0
+ * @since 2.3.0
  */
 @ConfigurationProperties(WatsonxAiEvaluationProperties.CONFIG_PREFIX)
 public class WatsonxAiEvaluationProperties {
@@ -57,11 +57,11 @@ public class WatsonxAiEvaluationProperties {
 	 */
 	private String version = WatsonxAiDetectionApi.DEFAULT_VERSION;
 
-	private final Evaluator answerRelevance = new Evaluator();
+	private final EvaluatorProperties answerRelevance = new EvaluatorProperties();
 
-	private final Evaluator contextRelevance = new Evaluator();
+	private final EvaluatorProperties contextRelevance = new EvaluatorProperties();
 
-	private final Evaluator faithfulness = new Evaluator();
+	private final EvaluatorProperties faithfulness = new EvaluatorProperties();
 
 	public boolean isEnabled() {
 		return this.enabled;
@@ -103,20 +103,20 @@ public class WatsonxAiEvaluationProperties {
 		this.version = version;
 	}
 
-	public Evaluator getAnswerRelevance() {
+	public EvaluatorProperties getAnswerRelevance() {
 		return this.answerRelevance;
 	}
 
-	public Evaluator getContextRelevance() {
+	public EvaluatorProperties getContextRelevance() {
 		return this.contextRelevance;
 	}
 
-	public Evaluator getFaithfulness() {
+	public EvaluatorProperties getFaithfulness() {
 		return this.faithfulness;
 	}
 
 	/** The settings of an evaluator. */
-	public static class Evaluator {
+	public static class EvaluatorProperties {
 
 		/** The score, from 0 to 1, from which the evaluation passes. */
 		private double threshold = WatsonxAiDetectionEvaluator.DEFAULT_THRESHOLD;

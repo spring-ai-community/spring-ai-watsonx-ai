@@ -47,7 +47,7 @@ import org.springframework.util.StringUtils;
  * </ul>
  *
  * @author Federico Mariani
- * @since 2.2.0
+ * @since 2.3.0
  * @see WatsonxAiAnswerRelevanceEvaluator
  * @see WatsonxAiContextRelevanceEvaluator
  * @see WatsonxAiFaithfulnessEvaluator

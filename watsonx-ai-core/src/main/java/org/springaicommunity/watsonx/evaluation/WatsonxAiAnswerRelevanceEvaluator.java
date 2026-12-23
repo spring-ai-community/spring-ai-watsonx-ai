@@ -35,7 +35,7 @@ import org.springframework.util.Assert;
  * }</pre>
  *
  * @author Federico Mariani
- * @since 2.2.0
+ * @since 2.3.0
  */
 public class WatsonxAiAnswerRelevanceEvaluator extends WatsonxAiDetectionEvaluator {
 

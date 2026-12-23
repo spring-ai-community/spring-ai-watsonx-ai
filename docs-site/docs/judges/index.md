@@ -88,6 +88,8 @@ This creates a `WatsonxAiDetectionApi` and the three evaluators. Each one is rep
 
 ## Evaluating a RAG Answer
 
+The example uses Spring AI's `QuestionAnswerAdvisor`, which needs the `org.springframework.ai:spring-ai-vector-store-advisor` dependency and a `VectorStore`:
+
 ```java
 @Autowired
 WatsonxAiAnswerRelevanceEvaluator answerRelevance;
@@ -186,5 +188,5 @@ Choose the detection evaluators to rank or compare answers by a score, or to tel
 ## Limitations
 
 - watsonx.ai uses Granite Guardian for the three detectors. The dedicated models that the API names as the `method` (`context_relevance_model`, `faithfulness_model`, `answer_relevance_model`) are not deployed in every region (they answer `404 model_not_found` in Frankfurt), so the evaluators use the default.
-- The detectors judge English text.
+- The evaluators are tested with English text. Check the scores before you rely on them for another language.
 - Each evaluation is one call to watsonx.ai.

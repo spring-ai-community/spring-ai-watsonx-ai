@@ -137,6 +137,21 @@ class WatsonxAiEvaluationAutoConfigurationTest {
 						WatsonxAiRerankAutoConfiguration.class, WatsonxAiTextExtractionAutoConfiguration.class));
 	}
 
+	// The governance instance is only needed for the auto-configured API
+	@Test
+	void detectionApiOfTheApplicationWinsWithoutAGovernanceInstance() {
+		WatsonxAiDetectionApi detectionApi = mock(WatsonxAiDetectionApi.class);
+		this.contextRunner.withPropertyValues("spring.ai.watsonx.ai.evaluation.enabled=true")
+			.withBean(WatsonxAiDetectionApi.class, () -> detectionApi)
+			.run(context -> {
+				assertThat(context).hasNotFailed();
+				assertThat(context.getBean(WatsonxAiDetectionApi.class)).isSameAs(detectionApi);
+				assertThat(context).hasSingleBean(WatsonxAiAnswerRelevanceEvaluator.class);
+				assertThat(context).hasSingleBean(WatsonxAiContextRelevanceEvaluator.class);
+				assertThat(context).hasSingleBean(WatsonxAiFaithfulnessEvaluator.class);
+			});
+	}
+
 	@Test
 	void evaluatorsOfTheApplicationWin() {
 		WatsonxAiFaithfulnessEvaluator faithfulness = WatsonxAiFaithfulnessEvaluator.builder()

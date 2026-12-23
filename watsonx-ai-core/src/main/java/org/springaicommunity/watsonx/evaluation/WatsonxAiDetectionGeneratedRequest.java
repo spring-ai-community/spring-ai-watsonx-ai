@@ -32,7 +32,7 @@ import org.springframework.util.Assert;
  * @param projectId the project ID, set by {@link WatsonxAiDetectionApi}
  * @param spaceId the space ID, set by {@link WatsonxAiDetectionApi}
  * @author Federico Mariani
- * @since 2.2.0
+ * @since 2.3.0
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record WatsonxAiDetectionGeneratedRequest(@JsonProperty("prompt") String prompt,

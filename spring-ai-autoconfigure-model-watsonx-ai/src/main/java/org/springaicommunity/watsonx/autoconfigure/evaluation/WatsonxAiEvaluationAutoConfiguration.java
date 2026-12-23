@@ -46,7 +46,7 @@ import org.springframework.web.client.RestClient;
  * replaces the auto-configured one.
  *
  * @author Federico Mariani
- * @since 2.2.0
+ * @since 2.3.0
  */
 @AutoConfiguration(after = { RestClientAutoConfiguration.class, SpringAiRetryAutoConfiguration.class })
 @ConditionalOnClass(WatsonxAiDetectionApi.class)
@@ -65,9 +65,8 @@ public class WatsonxAiEvaluationAutoConfiguration {
 			final ObjectProvider<RestClient.Builder> restClientObjectProvider,
 			final ResponseErrorHandler responseErrorHandler) {
 
-		// watsonx.ai runs these detectors only for a watsonx.governance instance, and
-		// then
-		// takes no project or space
+		// watsonx.ai runs these detectors only for a watsonx.governance instance, which
+		// takes the place of the project or space
 		if (!StringUtils.hasText(evaluationProperties.getGovernanceInstanceId())) {
 			throw new InvalidConfigurationPropertyValueException(GOVERNANCE_INSTANCE_ID_PROPERTY, null,
 					"The watsonx.ai detection evaluators need a watsonx.governance instance. Set "

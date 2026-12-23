@@ -202,7 +202,7 @@ class WatsonxAiDetectionEvaluatorTest {
 	}
 
 	// Chat and evaluation share the connection properties, so a project or space may be
-	// configured too: watsonx.ai rejects it together with a governance instance
+	// configured too: the governance instance takes its place, so it is not sent
 	@Test
 	void withAGovernanceInstanceAConfiguredProjectOrSpaceIsNotSent() {
 		this.server.expect(requestTo(GENERATED_URL))

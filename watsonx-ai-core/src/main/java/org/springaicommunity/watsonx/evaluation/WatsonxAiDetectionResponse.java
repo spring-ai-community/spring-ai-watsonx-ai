@@ -26,7 +26,7 @@ import java.util.List;
  * @param detections what the detectors found. A detector with a threshold leaves out a
  * detection whose score is below it
  * @author Federico Mariani
- * @since 2.2.0
+ * @since 2.3.0
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record WatsonxAiDetectionResponse(@JsonProperty("detections") List<Detection> detections) {
