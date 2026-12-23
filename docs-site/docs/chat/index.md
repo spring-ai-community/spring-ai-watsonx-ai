@@ -8,12 +8,14 @@ Watsonx.ai Chat Models provide powerful conversational AI capabilities for build
 
 ## Supported Models
 
-The following foundation models are supported:
+The default model is `ibm/granite-4-h-small`. Any foundation model that watsonx.ai serves for the chat API works, including:
 
 - **IBM Granite models** - IBM's enterprise-focused language models
 - **Meta Llama models** - Meta's open-source language models
 - **Mistral AI models** - Mistral's efficient language models
 - **Other foundation models** available in your Watsonx.ai deployment
+
+IBM adds, deprecates and withdraws models over time, and availability varies by data center. See IBM's list of [supported foundation models](https://www.ibm.com/docs/en/watsonx/saas?topic=solutions-supported-foundation-models) for what is available now.
 
 ## Auto-configuration
 
@@ -27,7 +29,7 @@ Check [Maven Central](https://central.sonatype.com/search?namespace=org.springai
 <dependency>
     <groupId>org.springaicommunity</groupId>
     <artifactId>spring-ai-starter-model-watsonx-ai</artifactId>
-    <version>2.1.0</version>
+    <version>2.2.0</version>
 </dependency>
 ```
 
@@ -35,7 +37,7 @@ Or to your Gradle `build.gradle` build file:
 
 ```groovy
 dependencies {
-    implementation 'org.springaicommunity:spring-ai-starter-model-watsonx-ai:2.1.0'
+    implementation 'org.springaicommunity:spring-ai-starter-model-watsonx-ai:2.2.0'
 }
 ```
 
@@ -149,7 +151,7 @@ Add the `spring-ai-watsonx-ai-core` dependency to your project's Maven `pom.xml`
 <dependency>
     <groupId>org.springaicommunity</groupId>
     <artifactId>watsonx-ai-core</artifactId>
-    <version>2.1.0</version>
+    <version>2.2.0</version>
 </dependency>
 ```
 
@@ -656,7 +658,7 @@ You can combine tool calling with structured output formats like JSON:
 
 ```java
 WatsonxAiChatOptions options = WatsonxAiChatOptions.builder()
-    .model("ibm/granite-3-2b-instruct")
+    .model("ibm/granite-4-h-small")
     .responseFormat(TextChatResponseFormat.jsonObject())
     .build();
 
