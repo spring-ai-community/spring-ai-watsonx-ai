@@ -29,6 +29,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.boot.context.properties.PropertyMapper;
 import org.springframework.boot.restclient.autoconfigure.RestClientAutoConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.core.retry.RetryTemplate;
@@ -59,11 +60,16 @@ public class WatsonxAiTextExtractionAutoConfiguration {
 
 		connectionProperties.validateProjectOrSpaceId();
 
-		return new WatsonxAiTextExtractionApi(connectionProperties.getBaseUrl(),
+		var api = new WatsonxAiTextExtractionApi(connectionProperties.getBaseUrl(),
 				textExtractionProperties.getTextExtractionEndpoint(), textExtractionProperties.getVersion(),
 				connectionProperties.getProjectId(), connectionProperties.getSpaceId(),
 				connectionProperties.getApiKey(), textExtractionProperties.getDataplatformUrl(),
 				restClientObjectProvider.getIfAvailable(RestClient::builder), responseErrorHandler);
+		PropertyMapper map = PropertyMapper.get();
+		map.from(textExtractionProperties::getAllowedStorageHosts).to(api::setAllowedStorageHosts);
+		map.from(textExtractionProperties::getMaxUploadBytes).to(api::setMaxUploadBytes);
+		map.from(textExtractionProperties::getMaxDownloadBytes).to(api::setMaxDownloadBytes);
+		return api;
 	}
 
 	@Bean
