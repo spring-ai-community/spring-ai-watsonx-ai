@@ -54,7 +54,7 @@ const config = {
           lastVersion: 'current',
           versions: {
             current: {
-              label: '2.1.1 (Latest)',
+              label: '2.1.2 (Latest)',
               path: '',
               banner: 'none',
             },
