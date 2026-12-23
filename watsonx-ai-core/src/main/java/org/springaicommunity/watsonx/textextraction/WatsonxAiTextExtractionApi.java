@@ -70,6 +70,8 @@ public class WatsonxAiTextExtractionApi {
 
 	private final RestClient restClient;
 
+	private final RestClient downloadRestClient;
+
 	private final WatsonxAiAuthentication watsonxAiAuthentication;
 
 	private final String textExtractionEndpoint;
@@ -134,6 +136,11 @@ public class WatsonxAiTextExtractionApi {
 		this.restClient = restClientBuilder.baseUrl(baseUrl)
 			.defaultStatusHandler(responseErrorHandler)
 			.defaultHeaders(defaultHeaders)
+			.build();
+		// Without converters, as Spring Framework 7.0 asks them even for an InputStream
+		// and the JSON converter fails on a result served as application/json
+		this.downloadRestClient = this.restClient.mutate()
+			.configureMessageConverters(converters -> converters.configureMessageConvertersList(List::clear))
 			.build();
 	}
 
@@ -253,7 +260,7 @@ public class WatsonxAiTextExtractionApi {
 	public String downloadFile(final String key) {
 		Assert.hasText(key, "File key cannot be null or empty");
 
-		InputStream content = this.restClient.get()
+		InputStream content = this.downloadRestClient.get()
 			.uri(storageUri(key))
 			.header(HttpHeaders.AUTHORIZATION, "Bearer " + this.watsonxAiAuthentication.getAccessToken())
 			.accept(MediaType.ALL)
