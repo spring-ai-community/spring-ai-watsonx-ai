@@ -67,13 +67,13 @@ Add the Spring AI Watsonx.ai starter to your project. Use the 2.2.x line with Sp
 <dependency>
     <groupId>org.springaicommunity</groupId>
     <artifactId>spring-ai-starter-model-watsonx-ai</artifactId>
-    <version>2.1.1</version> <!-- 2.1.x: Spring AI 2.0 / Spring Boot 4.1. 2.2.x (Spring AI 2.1 / Spring Boot 4.2) is not released yet. 1.2.0 for Spring AI 1.1 / Spring Boot 3.5 -->
+    <version>2.2.0</version> <!-- 2.2.x: Spring AI 2.1 / Spring Boot 4.2. 2.1.2 for Spring AI 2.0 / Spring Boot 4.1. 1.2.1 for Spring AI 1.1 / Spring Boot 3.5 -->
 </dependency>
 ```
 
 **Gradle:**
 ```groovy
-implementation 'org.springaicommunity:spring-ai-starter-model-watsonx-ai:2.1.1' // 2.1.x: Spring AI 2.0 / Spring Boot 4.1. 2.2.x (Spring AI 2.1 / Spring Boot 4.2) is not released yet. 1.2.0 for Spring AI 1.1 / Spring Boot 3.5
+implementation 'org.springaicommunity:spring-ai-starter-model-watsonx-ai:2.2.0' // 2.2.x: Spring AI 2.1 / Spring Boot 4.2. 2.1.2 for Spring AI 2.0 / Spring Boot 4.1. 1.2.1 for Spring AI 1.1 / Spring Boot 3.5
 ```
 
 ### Configuration
