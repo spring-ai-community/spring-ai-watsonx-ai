@@ -43,7 +43,7 @@ import java.util.Objects;
  * {@code input_ranges}, are kept and sent as they were given.
  *
  * @author Federico Mariani
- * @since 2.2.0
+ * @since 2.3.0
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class WatsonxAiChatModerations extends ChatModerationOtherFields {
@@ -464,7 +464,8 @@ public class WatsonxAiChatModerations extends ChatModerationOtherFields {
 		}
 
 		public WatsonxAiChatModerations build() {
-			return this.moderations;
+			// A copy, so that using the builder again doesn't change what it built
+			return this.moderations.copy();
 		}
 
 		private Hap hap() {

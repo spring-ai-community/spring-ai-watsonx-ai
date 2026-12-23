@@ -6,7 +6,7 @@ sidebar_position: 3
 
 This page lists the changes you may need to act on when you upgrade Spring AI watsonx.ai. Each entry explains who is affected and how to migrate. The full list of changes in a release is in the [GitHub release notes](https://github.com/spring-ai-community/spring-ai-watsonx-ai/releases).
 
-## Upgrading to 2.2.0
+## Upgrading to 2.3.0
 
 ### Chat requests blocked by a moderation are filtered
 

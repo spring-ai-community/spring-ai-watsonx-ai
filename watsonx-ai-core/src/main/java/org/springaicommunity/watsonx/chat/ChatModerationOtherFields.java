@@ -36,7 +36,7 @@ import java.util.Map;
  * which scan the package for such classes, give Jackson its methods.
  *
  * @author Federico Mariani
- * @since 2.2.0
+ * @since 2.3.0
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 class ChatModerationOtherFields {

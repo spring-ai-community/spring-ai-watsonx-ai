@@ -569,7 +569,7 @@ public class WatsonxAiChatOptions implements ToolCallingChatOptions {
 	/**
 	 * @return the AI guardrails that watsonx.ai applies to the request, or {@code null}
 	 * for none
-	 * @since 2.2.0
+	 * @since 2.3.0
 	 */
 	public WatsonxAiChatModerations getModerations() {
 		return this.moderations;
@@ -919,7 +919,7 @@ public class WatsonxAiChatOptions implements ToolCallingChatOptions {
 				t.responseFormat = o.responseFormat;
 			}
 			if (o.moderations != null) {
-				t.moderations = o.moderations;
+				t.moderations = o.moderations.copy();
 			}
 			if (!CollectionUtils.isEmpty(o.additional)) {
 				Map<String, Object> additional = new HashMap<>((t.additional != null) ? t.additional : Map.of());
@@ -1081,7 +1081,7 @@ public class WatsonxAiChatOptions implements ToolCallingChatOptions {
 		 * additional property named {@code moderations}.
 		 * @param moderations the moderations, or {@code null} for none
 		 * @return this builder
-		 * @since 2.2.0
+		 * @since 2.3.0
 		 */
 		public Builder moderations(WatsonxAiChatModerations moderations) {
 			this.options.moderations = moderations;

@@ -117,7 +117,7 @@ public record WatsonxAiChatResponse(@JsonProperty("id") String id, @JsonProperty
 	 * @param position where it was found, in the text of the message or of the output
 	 * @param entity what was found, such as {@code PhoneNumber} or {@code has_HAP}
 	 * @param word the text that was found
-	 * @since 2.2.0
+	 * @since 2.3.0
 	 */
 	@JsonInclude(JsonInclude.Include.NON_NULL)
 	public record TextChatModerationResult(@JsonProperty("score") Double score, @JsonProperty("input") Boolean input,
@@ -130,7 +130,7 @@ public record WatsonxAiChatResponse(@JsonProperty("id") String id, @JsonProperty
 	 *
 	 * @param start the index of the first character
 	 * @param end the index after the last character
-	 * @since 2.2.0
+	 * @since 2.3.0
 	 */
 	@JsonInclude(JsonInclude.Include.NON_NULL)
 	public record TextChatModerationTextRange(@JsonProperty("start") Integer start, @JsonProperty("end") Integer end) {
@@ -143,7 +143,7 @@ public record WatsonxAiChatResponse(@JsonProperty("id") String id, @JsonProperty
 	 *
 	 * @param input the results by message of the request
 	 * @param output the results by choice of the response
-	 * @since 2.2.0
+	 * @since 2.3.0
 	 */
 	@JsonInclude(JsonInclude.Include.NON_NULL)
 	public record TextChatDetections(@JsonProperty("input") List<TextChatMessageDetections> input,
@@ -155,7 +155,7 @@ public record WatsonxAiChatResponse(@JsonProperty("id") String id, @JsonProperty
 	 *
 	 * @param messageIndex the index of the message in the messages of the request
 	 * @param results what the moderations found in the message
-	 * @since 2.2.0
+	 * @since 2.3.0
 	 */
 	@JsonInclude(JsonInclude.Include.NON_NULL)
 	public record TextChatMessageDetections(@JsonProperty("message_index") Integer messageIndex,
@@ -167,7 +167,7 @@ public record WatsonxAiChatResponse(@JsonProperty("id") String id, @JsonProperty
 	 *
 	 * @param choiceIndex the index of the choice
 	 * @param results what the moderations found in the choice
-	 * @since 2.2.0
+	 * @since 2.3.0
 	 */
 	@JsonInclude(JsonInclude.Include.NON_NULL)
 	public record TextChatChoiceDetections(@JsonProperty("choice_index") Integer choiceIndex,
@@ -189,7 +189,7 @@ public record WatsonxAiChatResponse(@JsonProperty("id") String id, @JsonProperty
 	 * @param end the index after its last character
 	 * @param metadata more about the detection, such as the confidence of Granite
 	 * Guardian
-	 * @since 2.2.0
+	 * @since 2.3.0
 	 */
 	@JsonInclude(JsonInclude.Include.NON_NULL)
 	public record TextChatDetectionResult(@JsonProperty("detector_id") String detectorId,

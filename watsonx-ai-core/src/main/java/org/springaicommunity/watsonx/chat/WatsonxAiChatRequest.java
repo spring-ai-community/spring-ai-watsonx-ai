@@ -314,7 +314,7 @@ public final class WatsonxAiChatRequest {
 	/**
 	 * The AI guardrails that watsonx.ai applies to the request.
 	 * @return the moderations, or {@code null} for none
-	 * @since 2.2.0
+	 * @since 2.3.0
 	 */
 	public WatsonxAiChatModerations moderations() {
 		return moderations;
@@ -597,7 +597,7 @@ public final class WatsonxAiChatRequest {
 		 * additional property named {@code moderations}.
 		 * @param moderations the moderations, or {@code null} for none
 		 * @return this builder
-		 * @since 2.2.0
+		 * @since 2.3.0
 		 */
 		public Builder moderations(WatsonxAiChatModerations moderations) {
 			this.moderations = moderations;

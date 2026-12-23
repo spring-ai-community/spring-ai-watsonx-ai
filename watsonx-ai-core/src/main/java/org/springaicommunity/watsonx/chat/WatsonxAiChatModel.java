@@ -94,7 +94,7 @@ public class WatsonxAiChatModel implements ChatModel {
 	 * {@code granite_guardian}: a {@code Map<String, List<TextChatModerationResult>>}.
 	 * Results found in the input are also in
 	 * {@link ChatResponseMetadata#getPromptMetadata()}.
-	 * @since 2.2.0
+	 * @since 2.3.0
 	 */
 	public static final String MODERATIONS_METADATA_KEY = "moderations";
 
@@ -105,7 +105,7 @@ public class WatsonxAiChatModel implements ChatModel {
 	 * {@code List<TextChatDetectionResult>}. In the {@link ChatResponseMetadata}, it
 	 * holds all the detections, a {@code TextChatDetections}, with the index of the
 	 * message of the request in which each input detection was found.
-	 * @since 2.2.0
+	 * @since 2.3.0
 	 */
 	public static final String DETECTIONS_METADATA_KEY = "detections";
 

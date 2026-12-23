@@ -275,6 +275,29 @@ class WatsonxAiChatModerationsTest {
 	}
 
 	@Test
+	void combinedOptionsDontShareTheModerations() {
+		WatsonxAiChatOptions.Builder request = WatsonxAiChatOptions.builder()
+			.moderations(WatsonxAiChatModerations.builder().piiInput(true).build());
+
+		WatsonxAiChatOptions combined = WatsonxAiChatOptions.builder().combineWith(request).build();
+		combined.getModerations().getPii().getInput().setEnabled(false);
+
+		assertThat(request.build().getModerations().getPii().getInput().getEnabled()).isTrue();
+	}
+
+	@Test
+	void builderUsedAgainDoesntChangeTheModerationsItBuilt() {
+		WatsonxAiChatModerations.Builder builder = WatsonxAiChatModerations.builder().piiInput(true);
+		WatsonxAiChatModerations first = builder.build();
+
+		WatsonxAiChatModerations second = builder.piiInput(false).hapInput(0.5).build();
+
+		assertThat(first.getPii().getInput().getEnabled()).isTrue();
+		assertThat(first.getHap()).isNull();
+		assertThat(second.getPii().getInput().getEnabled()).isFalse();
+	}
+
+	@Test
 	void optionsCompareTheModerations() {
 		WatsonxAiChatOptions hap = WatsonxAiChatOptions.builder()
 			.moderations(WatsonxAiChatModerations.builder().hapInput(0.5).build())
