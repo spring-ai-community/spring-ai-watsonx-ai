@@ -56,7 +56,23 @@ class WatsonxAiTextExtractionAutoConfigurationTest {
 			.run(context -> {
 				assertThat(context).hasSingleBean(WatsonxAiTextExtractionApi.class);
 				assertThat(context).hasSingleBean(WatsonxAiTextExtractionModel.class);
+
+				WatsonxAiTextExtractionApi api = context.getBean(WatsonxAiTextExtractionApi.class);
+				assertThat(ReflectionTestUtils.getField(api, "allowedStorageHosts")).isNull();
+				assertThat(ReflectionTestUtils.getField(api, "maxUploadBytes")).isEqualTo(Integer.MAX_VALUE - 1);
+				assertThat(ReflectionTestUtils.getField(api, "maxDownloadBytes")).isEqualTo(Integer.MAX_VALUE - 1);
 			});
+	}
+
+	@Test
+	void emptyAllowedStorageHostsAcceptOnlyIbmStorage() {
+		this.contextRunner
+			.withPropertyValues("spring.ai.watsonx.ai.api-key=test-api-key",
+					"spring.ai.watsonx.ai.project-id=test-project-id",
+					"spring.ai.watsonx.ai.text-extraction.allowed-storage-hosts=")
+			.run(context -> assertThat(ReflectionTestUtils.getField(context.getBean(WatsonxAiTextExtractionApi.class),
+					"allowedStorageHosts"))
+				.isEqualTo(Set.of()));
 	}
 
 	@Test
