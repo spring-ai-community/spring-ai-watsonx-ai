@@ -16,6 +16,7 @@
 
 package org.springaicommunity.watsonx.textextraction;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.startsWith;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -31,6 +32,7 @@ import static org.springframework.test.web.client.response.MockRestResponseCreat
 
 import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
+import java.io.InputStream;
 import java.net.InetSocketAddress;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
@@ -45,6 +47,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springaicommunity.watsonx.auth.StubWatsonxAiAuthentication;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -67,7 +71,7 @@ import org.springframework.web.client.RestClient;
  * @author Ana Katrina Inguengan
  * @since 2.0.0
  */
-@ExtendWith(StubWatsonxAiAuthentication.class)
+@ExtendWith({ StubWatsonxAiAuthentication.class, OutputCaptureExtension.class })
 public class WatsonxAiTextExtractionApiIT {
 
 	private static final String BASE_URL = "https://us-south.ml.cloud.ibm.com";
@@ -311,12 +315,66 @@ public class WatsonxAiTextExtractionApiIT {
 			"https://user@s3.us-south.cloud-object-storage.appdomain.cloud",
 			"https://s3.us-south.cloud-object-storage.appdomain.cloud?redirect=evil.example",
 			"https://s3.us-south.cloud-object-storage.appdomain.cloud#evil.example" })
-	void storageEndpointMustBeTrustedBeforeFileRequestTest(String endpoint) {
+	void storageEndpointMustBeTrustedWhenAllowedHostsAreSetTest(String endpoint) {
 		WatsonxAiTextExtractionApi api = spaceOnlyApi();
+		api.setAllowedStorageHosts(Set.of());
 		this.mockServer.expect(requestTo(DATAPLATFORM_URL + "/v2/spaces/" + SPACE_ID))
 			.andRespond(withSuccess(STORAGE_RESPONSE.replace(COS_ENDPOINT, endpoint), MediaType.APPLICATION_JSON));
 
 		assertThrows(IllegalStateException.class, () -> api.downloadFile("report.md"));
+		this.mockServer.verify();
+	}
+
+	// Applications that use another storage host must keep working after an upgrade
+	@ParameterizedTest
+	@ValueSource(strings = { "https://s3.example.org", "http://minio.internal:9000" })
+	void unknownStorageHostIsUsedWithAWarningByDefaultTest(String endpoint, CapturedOutput output) {
+		WatsonxAiTextExtractionApi api = spaceOnlyApi();
+		this.mockServer.expect(requestTo(DATAPLATFORM_URL + "/v2/spaces/" + SPACE_ID))
+			.andRespond(withSuccess(STORAGE_RESPONSE.replace(COS_ENDPOINT, endpoint), MediaType.APPLICATION_JSON));
+		this.mockServer.expect(requestTo(endpoint + "/" + BUCKET + "/report.pdf"))
+			.andExpect(method(HttpMethod.PUT))
+			.andRespond(withSuccess());
+		this.mockServer.expect(requestTo(endpoint + "/" + BUCKET + "/report.md"))
+			.andRespond(withSuccess("ok", MediaType.TEXT_PLAIN));
+
+		api.uploadFile("report.pdf", new ByteArrayResource("12345".getBytes(StandardCharsets.UTF_8)));
+		assertEquals("ok", api.downloadFile("report.md"));
+		this.mockServer.verify();
+		assertThat(output).containsOnlyOnce("is not a known HTTPS Cloud Object Storage host");
+	}
+
+	@Test
+	void allowedHostsApplyToAStorageEndpointAlreadyInUseTest() {
+		WatsonxAiTextExtractionApi api = spaceOnlyApi();
+		this.mockServer.expect(requestTo(DATAPLATFORM_URL + "/v2/spaces/" + SPACE_ID))
+			.andRespond(withSuccess(STORAGE_RESPONSE.replace(COS_ENDPOINT, "https://s3.example.org"),
+					MediaType.APPLICATION_JSON));
+		assertEquals("https://s3.example.org", api.getStorage().endpointUrl());
+
+		api.setAllowedStorageHosts(Set.of());
+
+		assertThrows(IllegalStateException.class,
+				() -> api.uploadFile("report.pdf", new ByteArrayResource("secret".getBytes(StandardCharsets.UTF_8))));
+		this.mockServer.verify();
+	}
+
+	@Test
+	void documentIsNotReadAsAStreamWithoutAnUploadLimitTest() {
+		WatsonxAiTextExtractionApi api = spaceOnlyApi();
+		this.mockServer.expect(requestTo(DATAPLATFORM_URL + "/v2/spaces/" + SPACE_ID))
+			.andRespond(withSuccess(STORAGE_RESPONSE, MediaType.APPLICATION_JSON));
+		this.mockServer.expect(requestTo(COS_ENDPOINT + "/" + BUCKET + "/report.pdf"))
+			.andExpect(method(HttpMethod.PUT))
+			.andExpect(content().string("12345"))
+			.andRespond(withSuccess());
+
+		api.uploadFile("report.pdf", new ByteArrayResource("12345".getBytes(StandardCharsets.UTF_8)) {
+			@Override
+			public InputStream getInputStream() throws IOException {
+				throw new IOException("a stream of unknown length needs an extra copy");
+			}
+		});
 		this.mockServer.verify();
 	}
 
@@ -369,7 +427,7 @@ public class WatsonxAiTextExtractionApiIT {
 			"https://s3.direct.us.cloud-object-storage.appdomain.cloud",
 			"https://s3.dal.us.cloud-object-storage.appdomain.cloud",
 			"https://s3.us-south.objectstorage.softlayer.net" })
-	void documentedIbmStorageHostsAreAcceptedTest(String endpoint) {
+	void documentedIbmStorageHostsAreAcceptedTest(String endpoint, CapturedOutput output) {
 		WatsonxAiTextExtractionApi api = spaceOnlyApi();
 		this.mockServer.expect(requestTo(DATAPLATFORM_URL + "/v2/spaces/" + SPACE_ID))
 			.andRespond(withSuccess(STORAGE_RESPONSE.replace(COS_ENDPOINT, endpoint), MediaType.APPLICATION_JSON));
@@ -378,11 +436,13 @@ public class WatsonxAiTextExtractionApiIT {
 
 		assertEquals("ok", api.downloadFile("report.md"));
 		this.mockServer.verify();
+		assertThat(output).doesNotContain("is not a known HTTPS Cloud Object Storage host");
 	}
 
 	@Test
 	void untrustedStorageHostCannotReceiveUploadedDocumentTest() {
 		WatsonxAiTextExtractionApi api = spaceOnlyApi();
+		api.setAllowedStorageHosts(Set.of("cos.internal.example"));
 		this.mockServer.expect(requestTo(DATAPLATFORM_URL + "/v2/spaces/" + SPACE_ID))
 			.andRespond(withSuccess(STORAGE_RESPONSE.replace(COS_ENDPOINT, "https://s3.example.org"),
 					MediaType.APPLICATION_JSON));

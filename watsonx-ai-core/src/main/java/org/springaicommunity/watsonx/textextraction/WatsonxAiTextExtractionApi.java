@@ -30,6 +30,8 @@ import java.util.Set;
 import java.util.function.Consumer;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springaicommunity.watsonx.auth.WatsonxAiAuthentication;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpHeaders;
@@ -54,7 +56,10 @@ import org.springframework.web.util.UriComponentsBuilder;
  */
 public class WatsonxAiTextExtractionApi {
 
-	private static final int DEFAULT_MAX_FILE_BYTES = 50 * 1024 * 1024;
+	private static final Logger logger = LoggerFactory.getLogger(WatsonxAiTextExtractionApi.class);
+
+	// The largest limit the setters accept, which no byte array can exceed
+	private static final int NO_FILE_LIMIT = Integer.MAX_VALUE - 1;
 
 	private static final Pattern IBM_STORAGE_HOST = Pattern
 		.compile("s3(?:\\.(?:private|direct))?\\.(?:[a-z0-9-]+\\.){1,2}cloud-object-storage\\.appdomain\\.cloud");
@@ -86,11 +91,12 @@ public class WatsonxAiTextExtractionApi {
 
 	private volatile Storage storage;
 
-	private Set<String> allowedStorageHosts = Set.of();
+	// null: an untrusted storage endpoint is used, with a warning
+	private volatile Set<String> allowedStorageHosts;
 
-	private int maxUploadBytes = DEFAULT_MAX_FILE_BYTES;
+	private int maxUploadBytes = NO_FILE_LIMIT;
 
-	private int maxDownloadBytes = DEFAULT_MAX_FILE_BYTES;
+	private int maxDownloadBytes = NO_FILE_LIMIT;
 
 	public WatsonxAiTextExtractionApi(final String baseUrl, final String textExtractionEndpoint, final String version,
 			final String projectId, final String spaceId, final String apiKey,
@@ -233,9 +239,7 @@ public class WatsonxAiTextExtractionApi {
 
 		byte[] content;
 		try {
-			try (InputStream input = resource.getInputStream()) {
-				content = input.readNBytes(this.maxUploadBytes + 1);
-			}
+			content = readDocument(resource);
 		}
 		catch (IOException ex) {
 			throw new UncheckedIOException("Failed to read " + resource.getDescription(), ex);
@@ -249,6 +253,17 @@ public class WatsonxAiTextExtractionApi {
 			.body(content)
 			.retrieve()
 			.toBodilessEntity();
+	}
+
+	private byte[] readDocument(Resource resource) throws IOException {
+		// Without a limit, a resource can return its content without the extra copy that
+		// reading a stream of unknown length needs
+		if (this.maxUploadBytes == NO_FILE_LIMIT) {
+			return resource.getContentAsByteArray();
+		}
+		try (InputStream input = resource.getInputStream()) {
+			return input.readNBytes(this.maxUploadBytes + 1);
+		}
 	}
 
 	/**
@@ -303,10 +318,13 @@ public class WatsonxAiTextExtractionApi {
 	 */
 	public Storage getStorage() {
 		Storage resolved = this.storage;
-		if (resolved == null) {
+		boolean firstUse = (resolved == null);
+		if (firstUse) {
 			resolved = resolveStorage();
 			this.storage = resolved;
 		}
+		// On every use, because the allowed hosts can be set after the lookup
+		checkStorageEndpoint(resolved.endpointUrl(), firstUse);
 		return resolved;
 	}
 
@@ -331,24 +349,59 @@ public class WatsonxAiTextExtractionApi {
 		Assert.state(properties != null && StringUtils.hasText(properties.bucketName())
 				&& StringUtils.hasText(properties.endpointUrl()), "No storage bucket found for " + path);
 
-		validateStorageEndpoint(properties.endpointUrl());
 		return new Storage(properties.bucketName(), stripTrailingSlash(properties.endpointUrl()));
 	}
 
-	private void validateStorageEndpoint(String endpointUrl) {
-		URI endpoint = URI.create(endpointUrl);
-		String host = endpoint.getHost();
-		Assert.state(
-				"https".equalsIgnoreCase(endpoint.getScheme()) && host != null && endpoint.getUserInfo() == null
-						&& endpoint.getRawQuery() == null && endpoint.getRawFragment() == null
-						&& (IBM_STORAGE_HOST.matcher(host.toLowerCase(Locale.ROOT)).matches()
-								|| IBM_LEGACY_STORAGE_HOST.matcher(host.toLowerCase(Locale.ROOT)).matches()
-								|| this.allowedStorageHosts.contains(host.toLowerCase(Locale.ROOT))),
-				"Storage endpoint host '" + host + "' must be a trusted HTTPS Cloud Object Storage host. Configure"
-						+ " spring.ai.watsonx.ai.text-extraction.allowed-storage-hosts for a private host");
+	/**
+	 * Check the endpoint that receives the access token and the documents. An untrusted
+	 * endpoint is only rejected when the allowed hosts are set, because applications may
+	 * already use a storage host that is not known here.
+	 */
+	private void checkStorageEndpoint(String endpointUrl, boolean firstUse) {
+		Set<String> allowedHosts = this.allowedStorageHosts;
+		URI endpoint = parseEndpoint(endpointUrl);
+		if (endpoint != null && isTrustedStorageEndpoint(endpoint, allowedHosts)) {
+			return;
+		}
+		String host = (endpoint != null) ? endpoint.getHost() : null;
+		Assert.state(allowedHosts == null,
+				() -> "Storage endpoint on host '" + host + "' is not trusted. It must use HTTPS, without user info, a"
+						+ " query or a fragment, on an IBM Cloud Object Storage host or a host listed in"
+						+ " spring.ai.watsonx.ai.text-extraction.allowed-storage-hosts");
+		if (firstUse) {
+			logger.warn("Storage endpoint host '{}' is not a known HTTPS Cloud Object Storage host, and it receives the"
+					+ " access token and the documents. Set spring.ai.watsonx.ai.text-extraction.allowed-storage-hosts"
+					+ " to the private hosts you trust to reject any other endpoint.", host);
+		}
 	}
 
-	/** Additional HTTPS storage hosts permitted for private or custom deployments. */
+	private static boolean isTrustedStorageEndpoint(URI endpoint, Set<String> allowedHosts) {
+		if (!"https".equalsIgnoreCase(endpoint.getScheme()) || endpoint.getHost() == null
+				|| endpoint.getUserInfo() != null || endpoint.getRawQuery() != null
+				|| endpoint.getRawFragment() != null) {
+			return false;
+		}
+		String host = endpoint.getHost().toLowerCase(Locale.ROOT);
+		return IBM_STORAGE_HOST.matcher(host).matches() || IBM_LEGACY_STORAGE_HOST.matcher(host).matches()
+				|| (allowedHosts != null && allowedHosts.contains(host));
+	}
+
+	private static URI parseEndpoint(String endpointUrl) {
+		try {
+			return URI.create(endpointUrl);
+		}
+		catch (IllegalArgumentException ex) {
+			return null;
+		}
+	}
+
+	/**
+	 * Reject storage endpoints other than IBM Cloud Object Storage and these hosts. An
+	 * empty set accepts IBM Cloud Object Storage only. When this is not set, any endpoint
+	 * is used and an unknown one is logged as a warning.
+	 * @param allowedStorageHosts the additional HTTPS storage hosts, without a scheme,
+	 * port or wildcard
+	 */
 	public void setAllowedStorageHosts(Set<String> allowedStorageHosts) {
 		Assert.notNull(allowedStorageHosts, "Allowed storage hosts cannot be null");
 		this.allowedStorageHosts = allowedStorageHosts.stream()
@@ -356,14 +409,20 @@ public class WatsonxAiTextExtractionApi {
 			.collect(Collectors.toUnmodifiableSet());
 	}
 
-	/** Maximum document size accepted by {@link #uploadFile(String, Resource)}. */
+	/**
+	 * Maximum document size accepted by {@link #uploadFile(String, Resource)}. There is
+	 * no limit by default.
+	 */
 	public void setMaxUploadBytes(int maxUploadBytes) {
 		Assert.isTrue(maxUploadBytes > 0 && maxUploadBytes < Integer.MAX_VALUE,
 				"Maximum upload bytes must be positive and less than Integer.MAX_VALUE");
 		this.maxUploadBytes = maxUploadBytes;
 	}
 
-	/** Maximum result size accepted by {@link #downloadFile(String)}. */
+	/**
+	 * Maximum result size accepted by {@link #downloadFile(String)}. There is no limit by
+	 * default.
+	 */
 	public void setMaxDownloadBytes(int maxDownloadBytes) {
 		Assert.isTrue(maxDownloadBytes > 0 && maxDownloadBytes < Integer.MAX_VALUE,
 				"Maximum download bytes must be positive and less than Integer.MAX_VALUE");

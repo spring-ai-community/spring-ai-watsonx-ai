@@ -10,7 +10,12 @@ This page lists the changes you may need to act on when you upgrade Spring AI wa
 
 ### Text extraction storage and size limits
 
-Text extraction rejects project or space storage endpoints unless they use HTTPS and a known IBM Cloud Object Storage hostname. For a private storage gateway, add its exact hostname to `spring.ai.watsonx.ai.text-extraction.allowed-storage-hosts`, or call `setAllowedStorageHosts(...)` when constructing `WatsonxAiTextExtractionApi` directly. Use a hostname without a scheme, port or wildcard. Uploads and downloaded extraction results are limited to 50 MiB by default. Set `spring.ai.watsonx.ai.text-extraction.max-upload-bytes` and `max-download-bytes` if your documents or results need larger limits. These values are byte counts. See [Text Extraction](./text-extraction/index.md) for the properties.
+Nothing changes unless you turn these checks on. Text extraction sends the access token and your documents to the storage endpoint of the project or space, so we recommend setting them:
+
+- `spring.ai.watsonx.ai.text-extraction.allowed-storage-hosts` rejects any storage endpoint that is not HTTPS on IBM Cloud Object Storage or on one of the listed hosts, and any endpoint URL with user info, a query or a fragment. Use exact hostnames without a scheme, port or wildcard, or an empty value to accept only IBM Cloud Object Storage. Without this property, an unknown endpoint still works and logs a warning.
+- `spring.ai.watsonx.ai.text-extraction.max-upload-bytes` and `max-download-bytes` limit the size of documents and results, in bytes. There is no limit by default.
+
+If you create `WatsonxAiTextExtractionApi` yourself, call `setAllowedStorageHosts(...)`, `setMaxUploadBytes(...)` and `setMaxDownloadBytes(...)`. See [Text Extraction](./text-extraction/index.md) for the properties.
 
 ## Upgrading to 2.1.0
 

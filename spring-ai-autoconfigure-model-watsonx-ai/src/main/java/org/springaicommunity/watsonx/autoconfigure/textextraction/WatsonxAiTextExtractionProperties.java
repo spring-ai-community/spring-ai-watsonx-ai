@@ -53,14 +53,17 @@ public class WatsonxAiTextExtractionProperties {
 	 */
 	private String dataplatformUrl;
 
-	/** Additional trusted HTTPS storage hosts for private or custom deployments. */
-	private Set<String> allowedStorageHosts = Set.of();
+	/**
+	 * Trusted HTTPS storage hosts besides IBM Cloud Object Storage. When set, any other
+	 * storage host is rejected. When not set, an unknown host is only logged.
+	 */
+	private Set<String> allowedStorageHosts;
 
-	/** Maximum number of bytes read from an uploaded document. */
-	private int maxUploadBytes = 50 * 1024 * 1024;
+	/** Maximum number of bytes read from an uploaded document. No limit by default. */
+	private Integer maxUploadBytes;
 
-	/** Maximum number of bytes read from an extracted result. */
-	private int maxDownloadBytes = 50 * 1024 * 1024;
+	/** Maximum number of bytes read from an extracted result. No limit by default. */
+	private Integer maxDownloadBytes;
 
 	/** How long to wait for an extraction job to finish. */
 	private Duration pollTimeout = Duration.ofMinutes(5);
@@ -118,19 +121,19 @@ public class WatsonxAiTextExtractionProperties {
 		this.allowedStorageHosts = allowedStorageHosts;
 	}
 
-	public int getMaxUploadBytes() {
+	public Integer getMaxUploadBytes() {
 		return maxUploadBytes;
 	}
 
-	public void setMaxUploadBytes(int maxUploadBytes) {
+	public void setMaxUploadBytes(Integer maxUploadBytes) {
 		this.maxUploadBytes = maxUploadBytes;
 	}
 
-	public int getMaxDownloadBytes() {
+	public Integer getMaxDownloadBytes() {
 		return maxDownloadBytes;
 	}
 
-	public void setMaxDownloadBytes(int maxDownloadBytes) {
+	public void setMaxDownloadBytes(Integer maxDownloadBytes) {
 		this.maxDownloadBytes = maxDownloadBytes;
 	}
 
