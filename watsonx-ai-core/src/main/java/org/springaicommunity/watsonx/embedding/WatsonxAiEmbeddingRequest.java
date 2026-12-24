@@ -81,6 +81,7 @@ public final class WatsonxAiEmbeddingRequest {
 		return new Builder().inputs(this.inputs)
 			.model(this.model)
 			.projectId(this.projectId)
+			.spaceId(this.spaceId)
 			.parameters(this.parameters);
 	}
 

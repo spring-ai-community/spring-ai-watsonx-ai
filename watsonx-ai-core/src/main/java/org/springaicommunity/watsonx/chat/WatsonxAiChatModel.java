@@ -67,7 +67,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.util.Assert;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.MimeType;
-import org.springframework.util.MimeTypeUtils;
 import org.springframework.util.StringUtils;
 import reactor.core.publisher.Flux;
 
@@ -532,15 +531,14 @@ public class WatsonxAiChatModel implements ChatModel {
 	private TextChatUserContent mapToUserMediaContent(Media media) {
 		var mimeType = media.getMimeType();
 
-		if (MimeTypeUtils.parseMimeType("audio/mp3").equals(mimeType)) {
+		if (mimeType.getType().equals("audio")) {
+			AudioFormat format = switch (mimeType.getSubtype()) {
+				case "mp3", "mpeg" -> AudioFormat.MP3;
+				case "wav", "x-wav", "wave" -> AudioFormat.WAV;
+				default -> throw new IllegalArgumentException("Unsupported user media type: " + mimeType);
+			};
 			return new TextChatUserContent(
-					new TextChatUserContent.TextChatUserInputAudio(fromAudioData(media.getData()), AudioFormat.MP3),
-					null);
-		}
-		if (MimeTypeUtils.parseMimeType("audio/wav").equals(mimeType)) {
-			return new TextChatUserContent(
-					new TextChatUserContent.TextChatUserInputAudio(fromAudioData(media.getData()), AudioFormat.WAV),
-					null);
+					new TextChatUserContent.TextChatUserInputAudio(fromAudioData(media.getData()), format), null);
 		}
 		if (mimeType.getType().equals("video")) {
 			return new TextChatUserContent(new TextChatUserContent.TextChatUserVideoUrl(
