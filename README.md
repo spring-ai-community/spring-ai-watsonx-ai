@@ -580,7 +580,7 @@ For comprehensive documentation, examples, and API reference, visit:
 ### Prerequisites
 
 - Java 17 or later
-- Maven 3.8.4 or later
+- Maven 3.9 or later
 
 ### Build
 
