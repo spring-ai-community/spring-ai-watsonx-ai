@@ -24,16 +24,24 @@ import io.micrometer.observation.ObservationRegistry;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
+import org.springaicommunity.watsonx.chat.message.user.TextChatUserContent;
+import org.springaicommunity.watsonx.chat.util.audio.AudioFormat;
 import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.model.Generation;
 import org.springframework.ai.chat.prompt.Prompt;
+import org.springframework.ai.content.Media;
+import org.springframework.ai.model.tool.ToolCallingManager;
 import org.springframework.ai.retry.RetryUtils;
 import org.springframework.ai.util.JsonHelper;
+import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.ResponseEntity;
+import org.springframework.util.MimeTypeUtils;
 
 /**
  * Test class for WatsonxAiChatModel to simulate chat functionality and options.
@@ -69,6 +77,7 @@ public class WatsonxAiChatModelTest {
 			.watsonxAiChatApi(watsonxAiChatApi)
 			.options(defaultOptions)
 			.observationRegistry(ObservationRegistry.NOOP)
+			.toolCallingManager(ToolCallingManager.builder().build())
 			.retryTemplate(RetryUtils.DEFAULT_RETRY_TEMPLATE)
 			.build();
 	}
@@ -81,6 +90,36 @@ public class WatsonxAiChatModelTest {
 		assertEquals(0.7, chatModel.getOptions().getTemperature());
 		assertEquals(1.0, chatModel.getOptions().getTopP());
 		assertEquals(1024, chatModel.getOptions().getMaxTokens());
+	}
+
+	@ParameterizedTest
+	@CsvSource({ "audio/mp3, MP3", "audio/mpeg, MP3", "audio/wav, WAV", "audio/x-wav, WAV", "audio/wave, WAV" })
+	void mapsAudioMimeTypesToWatsonxFormats(String mimeType, AudioFormat expected) {
+		when(watsonxAiChatApi.chat(any())).thenReturn(ResponseEntity.ok(new JsonHelper().fromJson(
+				"""
+						{"id":"chat-1","model_id":"test/model","choices":[{"index":0,"message":{"role":"assistant","content":"Hi"},"finish_reason":"stop"}]}
+						""",
+				WatsonxAiChatResponse.class)));
+
+		chatModel.call(audioPrompt(mimeType));
+
+		var request = ArgumentCaptor.forClass(WatsonxAiChatRequest.class);
+		verify(watsonxAiChatApi).chat(request.capture());
+		var content = assertInstanceOf(List.class, request.getValue().messages().get(0).textChatUserContent());
+		var audio = assertInstanceOf(TextChatUserContent.class, content.get(1)).inputAudio();
+		assertEquals(expected, audio.format());
+		assertEquals("AQID", audio.data());
+	}
+
+	@Test
+	void rejectsUnsupportedAudioMimeTypes() {
+		assertThrows(IllegalArgumentException.class, () -> chatModel.call(audioPrompt("audio/ogg")));
+		verifyNoInteractions(watsonxAiChatApi);
+	}
+
+	private Prompt audioPrompt(String mimeType) {
+		var media = new Media(MimeTypeUtils.parseMimeType(mimeType), new ByteArrayResource(new byte[] { 1, 2, 3 }));
+		return new Prompt(UserMessage.builder().text("Transcribe").media(media).build());
 	}
 
 	@Test
@@ -260,6 +299,7 @@ public class WatsonxAiChatModelTest {
 			.watsonxAiChatApi(watsonxAiChatApi)
 			.options(WatsonxAiChatOptions.builder().model("custom-model").temperature(0.8).build())
 			.observationRegistry(ObservationRegistry.NOOP)
+			.toolCallingManager(ToolCallingManager.builder().build())
 			.retryTemplate(RetryUtils.DEFAULT_RETRY_TEMPLATE)
 			.build();
 
