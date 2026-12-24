@@ -331,11 +331,12 @@ WatsonxAiChatOptions options = WatsonxAiChatOptions.builder()
 
 Attach Spring AI `Media` to a `UserMessage` to send images, video or audio to a multimodal model. `WatsonxAiChatModel` maps the media by its MIME type:
 
-| MIME type                | Sent as                                                        |
-| :----------------------- | :------------------------------------------------------------- |
-| `image/*`                | `image_url`, with a `data:` URL for bytes or the URL you give  |
-| `video/*`                | `video_url`, with a `data:` URL for bytes or the URL you give  |
-| `audio/mp3`, `audio/wav` | `input_audio`, as base64 data, with the matching audio format  |
+| MIME type                                  | Sent as                                                        |
+| :----------------------------------------- | :------------------------------------------------------------- |
+| `image/*`                                  | `image_url`, with a `data:` URL for bytes or the URL you give  |
+| `video/*`                                  | `video_url`, with a `data:` URL for bytes or the URL you give  |
+| `audio/mp3`, `audio/mpeg`                  | `input_audio`, as base64 data with format `mp3`                |
+| `audio/wav`, `audio/x-wav`, `audio/wave`   | `input_audio`, as base64 data with format `wav`                |
 
 Any other type throws an `IllegalArgumentException`.
 
