@@ -148,6 +148,7 @@ class WatsonxAiModerationModelIT {
 		assertNotNull(response.getResult());
 		Moderation moderation = response.getResult().getOutput();
 		assertNotNull(moderation);
+		assertEquals("hap", moderation.getModel());
 		assertNotNull(moderation.getResults());
 		assertFalse(moderation.getResults().isEmpty());
 
@@ -156,6 +157,26 @@ class WatsonxAiModerationModelIT {
 
 		// Verify API was called
 		verify(watsonxAiModerationApi, times(1)).moderate(any(WatsonxAiModerationRequest.class));
+	}
+
+	@Test
+	void moderationUsesTheHapFallbackWhenBothOptionsAreNull() {
+		WatsonxAiModerationModel model = new WatsonxAiModerationModel(watsonxAiModerationApi, retryTemplate);
+		when(watsonxAiModerationApi.moderate(any(WatsonxAiModerationRequest.class)))
+			.thenReturn(ResponseEntity.ok(new WatsonxAiModerationResponse(List.of())));
+
+		ModerationPrompt prompt = new ModerationPrompt("Hello", null);
+		assertEquals("hap", model.call(prompt).getResult().getOutput().getModel());
+	}
+
+	@Test
+	void moderationWithoutConfiguredDetectorsUsesAnUnknownModel() {
+		WatsonxAiModerationModel model = new WatsonxAiModerationModel(watsonxAiModerationApi, retryTemplate);
+		when(watsonxAiModerationApi.moderate(any(WatsonxAiModerationRequest.class)))
+			.thenReturn(ResponseEntity.ok(new WatsonxAiModerationResponse(List.of())));
+
+		ModerationPrompt prompt = new ModerationPrompt("Hello");
+		assertEquals("unknown", model.call(prompt).getResult().getOutput().getModel());
 	}
 
 	@Test
@@ -213,6 +234,7 @@ class WatsonxAiModerationModelIT {
 
 		// Then
 		assertNotNull(response);
+		assertEquals("hap,granite_guardian", response.getResult().getOutput().getModel());
 		var result = response.getResult().getOutput().getResults().get(0);
 		assertTrue(result.isFlagged());
 		assertTrue(result.getCategories().isViolence());
@@ -302,6 +324,7 @@ class WatsonxAiModerationModelIT {
 
 		// Then
 		assertNotNull(response);
+		assertEquals("hap,pii,granite_guardian", response.getResult().getOutput().getModel());
 		var result = response.getResult().getOutput().getResults().get(0);
 		assertFalse(result.isFlagged());
 

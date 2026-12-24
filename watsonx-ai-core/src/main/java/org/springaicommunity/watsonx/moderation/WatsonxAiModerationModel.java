@@ -20,6 +20,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.StringJoiner;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.moderation.Categories;
@@ -243,7 +244,7 @@ public class WatsonxAiModerationModel implements ModerationModel {
 
 		Moderation moderation = Moderation.builder()
 			.id("watsonx-ai-moderation")
-			.model("granite_guardian")
+			.model(detectorNames(watsonxAiModerationRequest.detectors()))
 			.results(moderationResults)
 			.build();
 
@@ -253,6 +254,21 @@ public class WatsonxAiModerationModel implements ModerationModel {
 				detectionPositions, moderationApiResponse);
 
 		return new ModerationResponse(new Generation(moderation), moderationResponseMetadata);
+	}
+
+	// A detector that found nothing has no entry in the response.
+	private static String detectorNames(WatsonxAiModerationRequest.Detectors detectors) {
+		StringJoiner names = new StringJoiner(",").setEmptyValue("unknown");
+		if (detectors.hap() != null) {
+			names.add("hap");
+		}
+		if (detectors.pii() != null) {
+			names.add("pii");
+		}
+		if (detectors.graniteGuardian() != null) {
+			names.add("granite_guardian");
+		}
+		return names.toString();
 	}
 
 	/**
