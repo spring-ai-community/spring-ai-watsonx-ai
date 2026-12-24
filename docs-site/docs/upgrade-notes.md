@@ -6,6 +6,17 @@ sidebar_position: 3
 
 This page lists the changes you may need to act on when you upgrade Spring AI watsonx.ai. Each entry explains who is affected and how to migrate. The full list of changes in a release is in the [GitHub release notes](https://github.com/spring-ai-community/spring-ai-watsonx-ai/releases).
 
+## Unreleased
+
+### Text extraction storage and size limits
+
+Nothing changes unless you turn these checks on. Text extraction sends the access token and your documents to the storage endpoint of the project or space, so we recommend setting them:
+
+- `spring.ai.watsonx.ai.text-extraction.allowed-storage-hosts` rejects any storage endpoint that is not HTTPS on IBM Cloud Object Storage or on one of the listed hosts, and any endpoint URL with user info, a query or a fragment. Use exact hostnames without a scheme, port or wildcard, or an empty value to accept only IBM Cloud Object Storage. Without this property, an unknown endpoint still works and logs a warning.
+- `spring.ai.watsonx.ai.text-extraction.max-upload-bytes` and `max-download-bytes` limit the size of documents and results, in bytes. There is no limit by default.
+
+If you create `WatsonxAiTextExtractionApi` yourself, call `setAllowedStorageHosts(...)`, `setMaxUploadBytes(...)` and `setMaxDownloadBytes(...)`. See [Text Extraction](./text-extraction/index.md) for the properties.
+
 ## Upgrading to 2.1.0
 
 2.1.0 adds chat through deployments and fixes many requests that watsonx.ai rejected or that left out options. It uses the same Spring AI (2.0.1) and Spring Boot (4.1.1) versions as 2.0.0. Most fixes need no change on your side, but a few change a default, a request sent to watsonx.ai, an exception, or a public API.
