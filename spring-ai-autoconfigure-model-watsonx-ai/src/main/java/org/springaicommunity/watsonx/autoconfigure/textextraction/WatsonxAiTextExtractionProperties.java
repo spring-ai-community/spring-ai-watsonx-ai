@@ -17,6 +17,7 @@
 package org.springaicommunity.watsonx.autoconfigure.textextraction;
 
 import java.time.Duration;
+import java.util.Set;
 import org.springaicommunity.watsonx.textextraction.WatsonxAiTextExtractionOptions;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.NestedConfigurationProperty;
@@ -51,6 +52,18 @@ public class WatsonxAiTextExtractionProperties {
 	 * set.
 	 */
 	private String dataplatformUrl;
+
+	/**
+	 * Trusted HTTPS storage hosts besides IBM Cloud Object Storage. When set, any other
+	 * storage host is rejected. When not set, an unknown host is only logged.
+	 */
+	private Set<String> allowedStorageHosts;
+
+	/** Maximum number of bytes read from an uploaded document. No limit by default. */
+	private Integer maxUploadBytes;
+
+	/** Maximum number of bytes read from an extracted result. No limit by default. */
+	private Integer maxDownloadBytes;
 
 	/** How long to wait for an extraction job to finish. */
 	private Duration pollTimeout = Duration.ofMinutes(5);
@@ -98,6 +111,30 @@ public class WatsonxAiTextExtractionProperties {
 
 	public void setDataplatformUrl(String dataplatformUrl) {
 		this.dataplatformUrl = dataplatformUrl;
+	}
+
+	public Set<String> getAllowedStorageHosts() {
+		return allowedStorageHosts;
+	}
+
+	public void setAllowedStorageHosts(Set<String> allowedStorageHosts) {
+		this.allowedStorageHosts = allowedStorageHosts;
+	}
+
+	public Integer getMaxUploadBytes() {
+		return maxUploadBytes;
+	}
+
+	public void setMaxUploadBytes(Integer maxUploadBytes) {
+		this.maxUploadBytes = maxUploadBytes;
+	}
+
+	public Integer getMaxDownloadBytes() {
+		return maxDownloadBytes;
+	}
+
+	public void setMaxDownloadBytes(Integer maxDownloadBytes) {
+		this.maxDownloadBytes = maxDownloadBytes;
 	}
 
 	public Duration getPollTimeout() {
