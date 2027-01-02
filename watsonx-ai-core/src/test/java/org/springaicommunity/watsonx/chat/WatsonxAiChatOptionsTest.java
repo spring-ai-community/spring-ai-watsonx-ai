@@ -996,6 +996,7 @@ class WatsonxAiChatOptionsTest {
 		}
 
 		@Test
+		@SuppressWarnings("removal")
 		void testFilterNonSupportedFieldsRemovesModel() {
 			Map<String, Object> options = new HashMap<>();
 			options.put("model", "test");
@@ -1006,6 +1007,7 @@ class WatsonxAiChatOptionsTest {
 		}
 
 		@Test
+		@SuppressWarnings("removal")
 		void testFilterNonSupportedFieldsRemovesNullValues() {
 			Map<String, Object> options = new HashMap<>();
 			options.put("key1", "value1");
@@ -1016,6 +1018,7 @@ class WatsonxAiChatOptionsTest {
 		}
 
 		@Test
+		@SuppressWarnings("removal")
 		void testFilterNonSupportedFieldsEmpty() {
 			Map<String, Object> options = new HashMap<>();
 			Map<String, Object> filtered = WatsonxAiChatOptions.filterNonSupportedFields(options);

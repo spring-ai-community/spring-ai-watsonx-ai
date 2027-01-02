@@ -265,6 +265,7 @@ public class WatsonxAiChatOptions implements ToolCallingChatOptions {
 	 * Filter out the non-supported fields from the options.
 	 * @param options The options to filter.
 	 * @return The filtered options.
+	 * @deprecated since 1.0.2 for removal in 3.0.0: nothing in this project uses it
 	 */
 	@Deprecated(forRemoval = true, since = "1.0.2")
 	public static Map<String, Object> filterNonSupportedFields(Map<String, Object> options) {
